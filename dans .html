@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roue Domino's Pizza</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fff4f0;
+  text-align: center;
+  padding: 25px 15px;
+}
+
+.container {
+  max-width: 420px;
+  margin: 35px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #0002;
+}
+
+h1, h2 { color: #e31837; }
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  background: #e31837;
+  color: white;
+  border: none;
+  padding: 14px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #999;
+}
+
+#message { color: #e31837; }
+
+#wheelPage { display: none; }
+
+#wheel {
+  width: 280px;
+  height: 280px;
+  max-width: 75vw;
+  max-height: 75vw;
+  margin: 25px auto;
+  border-radius: 50%;
+  border: 6px solid #222;
+  background: conic-gradient(
+    #ffcc00 0deg 32.727deg,
+    #e31837 32.727deg 65.454deg,
+    #ffcc00 65.454deg 98.181deg,
+    #e31837 98.181deg 130.908deg,
+    #ffcc00 130.908deg 163.635deg,
+    #e31837 163.635deg 196.362deg,
+    #ffcc00 196.362deg 229.089deg,
+    #e31837 229.089deg 261.816deg,
+    #ffcc00 261.816deg 294.543deg,
+    #e31837 294.543deg 327.270deg,
+    #333 327.270deg 360deg
+  );
+  transition: transform 5s cubic-bezier(.15,.7,.1,1);
+}
+
+#result {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- DEVINETTE -->
+<div class="container" id="loginPage">
+
+  <h1>🍕 DOMINO'S PIZZA 🍕</h1>
+  <h2>Petite devinette !</h2>
+
+  <p>
+    Je suis un truc qui t'appartient,
+    mais les autres personnes m'utilisent
+    plus que toi.
+  </p>
+
+  <input
+    type="text"
+    id="answer"
+    placeholder="Écris ta réponse..."
+    autocomplete="off"
+  >
+
+  <button onclick="login()">SUIVANT</button>
+
+  <p id="message"></p>
+
+</div>
+
+<!-- ROUE -->
+<div class="container" id="wheelPage">
+
+  <h1>🎁 DOMINO'S PIZZA 🎁</h1>
+
+  <h2>Tourne la roue !</h2>
+
+  <div id="wheel"></div>
+
+  <button id="spinButton" onclick="spin()">
+    TOURNER LA ROUE
+  </button>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+
+// RÉPONSE À LA DEVINETTE
+function login() {
+
+  const answer = document.getElementById("answer")
+    .value.trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const message = document.getElementById("message");
+
+  if (
+    answer === "mon nom" ||
+    answer === "le nom" ||
+    answer === "ton nom" ||
+    answer === "nom"
+  ) {
+
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("wheelPage").style.display = "block";
+
+  } else {
+
+    message.textContent = "❌ Mauvaise réponse ! Réessaie.";
+
+  }
+}
+
+// CASES DE LA ROUE
+const options = [
+  "🥤 BOISSON",
+  "🥤 BOISSON",
+  "🍕 PIZZA",
+  "🍕 PIZZA",
+  "🍕 PIZZA",
+  "🍕 PIZZA",
+  "🍕 PIZZA",
+  "🍰 DESSERT",
+  "🍰 DESSERT",
+  "🍰 DESSERT",
+  "❌ PERDU"
+];
+
+let spinning = false;
+let alreadyPlayed = false;
+let rotation = 0;
+
+// 99 % DE CHANCE DE GAGNER / 1 % DE PERDRE
+function spin() {
+
+  if (spinning || alreadyPlayed) return;
+
+  spinning = true;
+
+  document.getElementById("spinButton").disabled = true;
+  document.getElementById("result").textContent = "";
+
+  const random = Math.random() * 100;
+  let index;
+
+  if (random < 1) {
+    index = 10;
+  } else {
+    index = Math.floor(Math.random() * 10);
+  }
+
+  const slice = 360 / 11;
+  const center = index * slice + slice / 2;
+  const target = 360 - center;
+
+  rotation += 1800 + target;
+
+  document.getElementById("wheel").style.transform =
+    "rotate(" + rotation + "deg)";
+
+  setTimeout(() => {
+
+    document.getElementById("result").textContent =
+      "Résultat : " + options[index];
+
+    spinning = false;
+    alreadyPlayed = true;
+
+    document.getElementById("spinButton").textContent =
+      "PARTIE TERMINÉE";
+
+  }, 5100);
+}
+
+</script>
+
+</body>
+</html>
